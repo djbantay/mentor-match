@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mentor Match — Demo</title>
+<style>
+  :root {
+    --ink: #1c1b1a;
+    --paper: #fbfaf8;
+    --line: #e4e1db;
+    --accent: #2f5233;
+    --accent-soft: #e8efe6;
+    --muted: #6b6862;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    border-bottom: 1px solid var(--line);
+    padding: 28px 32px;
+  }
+  header h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+  .step {
+    margin-bottom: 40px;
+  }
+  .step-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .step h2 {
+    margin: 0 0 14px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input, select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 14px;
+    background: white;
+    color: var(--ink);
+    font-family: inherit;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .field { margin-bottom: 12px; }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .checkbox-row input { width: auto; }
+  .checkbox-row label { margin: 0; font-size: 13px; color: var(--ink); }
+  button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover { opacity: 0.9; }
+  button:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+  button.secondary {
+    background: white;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+  .card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .card-name { font-weight: 600; font-size: 14px; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .score {
+    text-align: right;
+    min-width: 60px;
+  }
+  .score-num { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .score-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .breakdown {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .pill {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-right: 4px;
+  }
+  .status-pending { color: #96690f; }
+  .status-accepted { color: var(--accent); }
+  .empty {
+    color: var(--muted);
+    font-size: 13px;
+    font-style: italic;
+    padding: 16px;
+    text-align: center;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+  }
+  .hidden { display: none; }
+  .actions { display: flex; gap: 8px; margin-top: 6px; }
+  .footer-note {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mentor Match</h1>
+  <p>Connecting first-gen students with college mentors — interactive demo, runs entirely in this page</p>
+</header>
+
+<main>
+
+  <div class="step">
+    <div class="step-label">Step 1</div>
+    <h2>Create a student profile</h2>
+    <div class="grid">
+      <div class="field">
+        <label>Name</label>
+        <input id="s-name" placeholder="e.g. Amara Nwosu">
+      </div>
+      <div class="field">
+        <label>Major</label>
+        <input id="s-major" placeholder="e.g. Computer Science">
+      </div>
+      <div class="field">
+        <label>School</label>
+        <input id="s-school" placeholder="e.g. UC Berkeley">
+      </div>
+      <div class="field">
+        <label>Interests (comma-separated)</label>
+        <input id="s-interests" placeholder="e.g. ai, robotics, first-gen">
+      </div>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="s-firstgen">
+      <label for="s-firstgen">First-generation college student</label>
+    </div>
+    <button onclick="createStudent()">Create student</button>
+    <div id="student-list" style="margin-top: 16px;"></div>
+  </div>
+
+  <div class="step">
+    <div class="step-label">Step 2</div>
+    <h2>Create a mentor profile</h2>
+    <div class="grid">
+      <div class="field">
+        <label>Name</label>
+        <input id="m-name" placeholder="e.g. Jordan Lee">
+      </div>
+      <div class="field">
+        <label>Major</label>
+        <input id="m-major" placeholder="e.g. Computer Science">
+      </div>
+      <div class="field">
+        <label>Current role</label>
+        <input id="m-role" placeholder="e.g. Software Engineer at Google">
+      </div>
+      <div class="field">
+        <label>Interests (comma-separated)</label>
+        <input id="m-interests" placeholder="e.g. ai, first-gen">
+      </div>
+      <div class="field">
+        <label>Mentee capacity</label>
+        <input id="m-capacity" type="number" value="2" min="1">
+      </div>
+    </div>
+    <button onclick="createMentor()">Create mentor</button>
+    <div id="mentor-list" style="margin-top: 16px;"></div>
+  </div>
+
+  <div class="step">
+    <div class="step-label">Step 3</div>
+    <h2>See ranked mentor recommendations</h2>
+    <div class="field" style="max-width: 320px;">
+      <label>Choose a student</label>
+      <select id="match-student-select" onchange="renderMatches()"></select>
+    </div>
+    <div id="match-results"></div>
+  </div>
+
+  <div class="step">
+    <div class="step-label">Step 4</div>
+    <h2>Match requests</h2>
+    <div id="request-list"></div>
+  </div>
+
+  <div class="footer-note">
+    This demo re-implements the same rule-based matching algorithm (major match, shared interests, first-gen alignment, mentor capacity) from the real backend, running client-side so it works without a server. The full project also includes a FastAPI + SQLAlchemy REST API and a pytest suite covering this logic.
+  </div>
+
+</main>
+
+<script>
+let students = [];
+let mentors = [];
+let requests = [];
+let studentIdCounter = 1;
+let mentorIdCounter = 1;
+let requestIdCounter = 1;
+
+function parseInterests(str) {
+  return str.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+}
+
+function scoreMentor(student, mentor) {
+  let score = 0;
+  const breakdown = [];
+
+  if (student.major && mentor.major && student.major.toLowerCase() === mentor.major.toLowerCase()) {
+    score += 3;
+    breakdown.push("+3 same major");
+  }
+
+  const shared = student.interests.filter(i => mentor.interests.includes(i));
+  if (shared.length > 0) {
+    score += 2 * shared.length;
+    breakdown.push(`+${2 * shared.length} shared interests (${shared.join(", ")})`);
+  }
+
+  if (student.firstGen && mentor.interests.includes("first-gen")) {
+    score += 2;
+    breakdown.push("+2 first-gen alignment");
+  }
+
+  const accepted = requests.filter(r => r.mentorId === mentor.id && r.status === "accepted").length;
+  const openSlots = mentor.capacity - accepted;
+  if (openSlots > 0) {
+    score += 1;
+    breakdown.push("+1 mentor has open capacity");
+  }
+
+  return { score, breakdown, openSlots };
+}
+
+function createStudent() {
+  const name = document.getElementById("s-name").value.trim();
+  const major = document.getElementById("s-major").value.trim();
+  const school = document.getElementById("s-school").value.trim();
+  const interests = parseInterests(document.getElementById("s-interests").value);
+  const firstGen = document.getElementById("s-firstgen").checked;
+
+  if (!name) { alert("Give the student a name."); return; }
+
+  students.push({ id: studentIdCounter++, name, major, school, interests, firstGen });
+
+  document.getElementById("s-name").value = "";
+  document.getElementById("s-major").value = "";
+  document.getElementById("s-school").value = "";
+  document.getElementById("s-interests").value = "";
+  document.getElementById("s-firstgen").checked = false;
+
+  renderStudents();
+  renderMatchStudentSelect();
+}
+
+function createMentor() {
+  const name = document.getElementById("m-name").value.trim();
+  const major = document.getElementById("m-major").value.trim();
+  const role = document.getElementById("m-role").value.trim();
+  const interests = parseInterests(document.getElementById("m-interests").value);
+  const capacity = parseInt(document.getElementById("m-capacity").value) || 1;
+
+  if (!name) { alert("Give the mentor a name."); return; }
+
+  mentors.push({ id: mentorIdCounter++, name, major, role, interests, capacity });
+
+  document.getElementById("m-name").value = "";
+  document.getElementById("m-major").value = "";
+  document.getElementById("m-role").value = "";
+  document.getElementById("m-interests").value = "";
+  document.getElementById("m-capacity").value = "2";
+
+  renderMentors();
+  renderMatches();
+}
+
+function renderStudents() {
+  const el = document.getElementById("student-list");
+  if (students.length === 0) { el.innerHTML = ""; return; }
+  el.innerHTML = students.map(s => `
+    <div class="card">
+      <div class="card-row">
+        <div>
+          <div class="card-name">${s.name}</div>
+          <div class="card-sub">${s.major || "—"} · ${s.school || "—"}${s.firstGen ? " · first-gen" : ""}</div>
+          <div style="margin-top:6px;">${s.interests.map(i => `<span class="pill">${i}</span>`).join("")}</div>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderMentors() {
+  const el = document.getElementById("mentor-list");
+  if (mentors.length === 0) { el.innerHTML = ""; return; }
+  el.innerHTML = mentors.map(m => `
+    <div class="card">
+      <div class="card-row">
+        <div>
+          <div class="card-name">${m.name}</div>
+          <div class="card-sub">${m.role || "—"} · ${m.major || "—"} · capacity ${m.capacity}</div>
+          <div style="margin-top:6px;">${m.interests.map(i => `<span class="pill">${i}</span>`).join("")}</div>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderMatchStudentSelect() {
+  const sel = document.getElementById("match-student-select");
+  sel.innerHTML = students.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+  renderMatches();
+}
+
+function renderMatches() {
+  const container = document.getElementById("match-results");
+  const sel = document.getElementById("match-student-select");
+  const studentId = parseInt(sel.value);
+  const student = students.find(s => s.id === studentId);
+
+  if (!student || mentors.length === 0) {
+    container.innerHTML = `<div class="empty">Add at least one student and one mentor to see recommendations.</div>`;
+    return;
+  }
+
+  const ranked = mentors
+    .map(m => ({ mentor: m, ...scoreMentor(student, m) }))
+    .sort((a, b) => b.score - a.score);
+
+  container.innerHTML = ranked.map(r => `
+    <div class="card">
+      <div class="card-row">
+        <div style="flex:1;">
+          <div class="card-name">${r.mentor.name}</div>
+          <div class="card-sub">${r.mentor.role || "—"} · ${r.openSlots > 0 ? r.openSlots + " slot(s) open" : "full"}</div>
+          <div class="breakdown">${r.breakdown.length ? r.breakdown.join(" · ") : "No matching signals yet"}</div>
+          <div class="actions">
+            <button class="secondary" onclick="sendRequest(${student.id}, ${r.mentor.id})">Request this mentor</button>
+          </div>
+        </div>
+        <div class="score">
+          <div class="score-num">${r.score}</div>
+          <div class="score-label">match score</div>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function sendRequest(studentId, mentorId) {
+  const exists = requests.find(r => r.studentId === studentId && r.mentorId === mentorId);
+  if (exists) { alert("Already requested."); return; }
+  requests.push({ id: requestIdCounter++, studentId, mentorId, status: "pending" });
+  renderRequests();
+}
+
+function updateRequest(id, status) {
+  const r = requests.find(r => r.id === id);
+  if (r) r.status = status;
+  renderRequests();
+  renderMatches();
+}
+
+function renderRequests() {
+  const el = document.getElementById("request-list");
+  if (requests.length === 0) {
+    el.innerHTML = `<div class="empty">No match requests yet — request a mentor above to see it here.</div>`;
+    return;
+  }
+  el.innerHTML = requests.map(r => {
+    const student = students.find(s => s.id === r.studentId);
+    const mentor = mentors.find(m => m.id === r.mentorId);
+    const statusClass = r.status === "accepted" ? "status-accepted" : "status-pending";
+    return `
+      <div class="card">
+        <div class="card-row">
+          <div>
+            <div class="card-name">${student?.name || "?"} → ${mentor?.name || "?"}</div>
+            <div class="card-sub ${statusClass}">${r.status}</div>
+          </div>
+          ${r.status === "pending" ? `
+            <div class="actions">
+              <button onclick="updateRequest(${r.id}, 'accepted')">Accept</button>
+              <button class="secondary" onclick="updateRequest(${r.id}, 'declined')">Decline</button>
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// seed with one example pair so the page isn't empty on load
+students.push({ id: studentIdCounter++, name: "Amara Nwosu", major: "Computer Science", school: "UC Berkeley", interests: ["ai","robotics","first-gen"], firstGen: true });
+mentors.push({ id: mentorIdCounter++, name: "Jordan Lee", major: "Computer Science", role: "Software Engineer at Google", interests: ["ai","first-gen"], capacity: 2 });
+renderStudents();
+renderMentors();
+renderMatchStudentSelect();
+renderRequests();
+</script>
+
+</body>
+</html>
